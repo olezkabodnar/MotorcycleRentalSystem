@@ -12,6 +12,11 @@
             Reservation #<?= htmlspecialchars($data['created']) ?> was created.
         </div>
     <?php endif; ?>
+    <?php if ($data['cancelled']): ?>
+        <div class="ui positive message">
+            Reservation #<?= htmlspecialchars($data['cancelled']) ?> was cancelled.
+        </div>
+    <?php endif; ?>
 
     <a href="/MotorcycleRentalSystem/public/reservations/new" class="ui primary button">
         <i class="plus circle icon"></i> New Rental
@@ -27,6 +32,7 @@
                 <th>End Date</th>
                 <th>Price</th>
                 <th>Status</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -50,6 +56,11 @@
                         <?php else: ?>
                             <div class="ui grey label">Cancelled</div>
                         <?php endif; ?>
+                    </td>
+                    <td>
+                        <a href="/MotorcycleRentalSystem/public/reservations/<?= htmlspecialchars($reservation->id) ?>" class="ui small blue button">
+                            <i class="eye icon"></i> View
+                        </a>
                     </td>
                 </tr>
             <?php } ?>

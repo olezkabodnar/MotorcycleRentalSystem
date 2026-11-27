@@ -32,14 +32,51 @@ class ReservationController
         if (isset($_GET['created'])) {
             $created = (int) $_GET['created'];
         }
+        $cancelled = null;
+        if (isset($_GET['cancelled'])) {
+            $cancelled = (int) $_GET['cancelled'];
+        }
 
-        $this->view->render('reservations/index', ['reservations' => $reservations, 'created' => $created]);
+        $this->view->render('reservations/index', ['reservations' => $reservations, 'created' => $created, 'cancelled' => $cancelled]);
     }
 
     // GET /reservations/new (was the form part of reservations/create_reservation.php)
     public function newReservation()
     {
-        $this->showForm([], null, null);
+        // "Book" on the motorcycle pages opens the form with that motorcycle selected
+        $old = [];
+        if (isset($_GET['motorcycle'])) {
+            $old['motorcycle'] = $_GET['motorcycle'];
+        }
+        $this->showForm($old, null, null);
+    }
+
+    // GET /reservations/{id}
+    public function getReservationById($id)
+    {
+        $this->showDetails($id, null);
+    }
+
+    // DELETE /reservations/{id} (was reservations/cancel_reservation.php)
+    public function cancelReservation($id)
+    {
+        try {
+            $this->reservationService->cancel((int) $id);
+        } catch (ValidationException $e) {
+            $this->showDetails($id, $e->getMessage());
+            return;
+        }
+
+        header('Location: /MotorcycleRentalSystem/public/reservations?cancelled=' . (int) $id);
+    }
+
+    private function showDetails($id, $error)
+    {
+        $this->view->render('reservations/show', [
+            'reservation' => $this->reservationService->getReservation($id),
+            'extras' => $this->reservationService->getReservationExtras($id),
+            'error' => $error,
+        ]);
     }
 
     // POST /reservations/preview

@@ -9,9 +9,19 @@
         </div>
     </h2>
 
+    <?php if ($data['message']): ?>
+        <div class="ui positive message"><?= htmlspecialchars($data['message']) ?></div>
+    <?php endif; ?>
+    <?php if ($data['error']): ?>
+        <div class="ui negative message">
+            <div class="header">Cannot delete customer</div>
+            <p><?= htmlspecialchars($data['error']) ?></p>
+        </div>
+    <?php endif; ?>
+
     <!-- Add new customer button -->
     <div class="ui padded basic segment">
-        <a href="#" class="ui primary button">
+        <a href="/MotorcycleRentalSystem/public/customers/new" class="ui primary button">
             <i class="user plus icon"></i> Add New Customer
         </a>
     </div>
@@ -43,12 +53,16 @@
                         <?php endif; ?>
                     </td>
                     <td>
-                        <a href="#" class="ui small blue button">
+                        <a href="/MotorcycleRentalSystem/public/customers/<?= htmlspecialchars($customer->id) ?>" class="ui small blue button">
                             <i class="edit icon"></i> Edit
                         </a>
-                        <a href="#" class="ui small red button">
-                            <i class="trash icon"></i> Delete
-                        </a>
+                        <form method="post" action="/MotorcycleRentalSystem/public/customers/<?= htmlspecialchars($customer->id) ?>"
+                              style="display: inline;" onsubmit="return confirm('Delete this customer? This cannot be undone.');">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button class="ui small red button" type="submit">
+                                <i class="trash icon"></i> Delete
+                            </button>
+                        </form>
                     </td>
                 </tr>
             <?php } ?>

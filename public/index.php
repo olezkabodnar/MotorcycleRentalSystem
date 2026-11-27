@@ -34,9 +34,13 @@ try {
     $extraRepository = new App\Repository\ExtraRepository($pdo);
     $reservationController = new App\Controller\ReservationController($reservationService, $customerService, $motorcycleRepository, $extraRepository, $view);
 
+    $motorcycleService = new App\Service\MotorcycleService($motorcycleRepository, $reservationRepository);
+    $motorcycleController = new App\Controller\MotorcycleController($motorcycleService, $view);
+
     $controllers = [
         'CustomerController' => $customerController,
         'ReservationController' => $reservationController,
+        'MotorcycleController' => $motorcycleController,
     ];
 
     $router = new App\Kernel\Router($routes, $basePath, $controllers);
