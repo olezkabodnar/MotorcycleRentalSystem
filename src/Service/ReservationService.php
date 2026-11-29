@@ -4,7 +4,9 @@ namespace App\Service;
 
 use App\Event\ReservationCancelled;
 use App\Event\ReservationCreated;
+use App\Exception\NotFoundException;
 use App\Exception\ValidationException;
+use App\Model\Reservation;
 use App\Pricing\BasePrice;
 use App\Pricing\FlatExtra;
 use App\Pricing\PerDayExtra;
@@ -29,6 +31,20 @@ class ReservationService
     public function listReservations()
     {
         return $this->reservations->findAll();
+    }
+
+    public function getReservation($id)
+    {
+        $row = $this->reservations->findById($id);
+        if (!$row) {
+            throw new NotFoundException('Reservation ' . $id . ' not found');
+        }
+        return new Reservation($row);
+    }
+
+    public function getReservationExtras($id)
+    {
+        return $this->reservations->findExtras($id);
     }
 
     // REFACTORED: Long Method - price was calculated inside the 280-line create_reservation.php

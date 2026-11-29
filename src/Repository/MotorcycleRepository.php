@@ -28,4 +28,21 @@ class MotorcycleRepository
         }
         return $motorcycles;
     }
+
+    // returns false when there is no such motorcycle
+    public function findByRegNo($regNo)
+    {
+        $sql = 'SELECT m.RegNo, m.MBcode, m.Status, mm.Make, mm.Model, mm.Rate
+                FROM motorcycle m
+                JOIN makemodel mm ON m.MBcode = mm.MBcode
+                WHERE m.RegNo = :regNo';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['regNo' => $regNo]);
+
+        $row = $stmt->fetch();
+        if (!$row) {
+            return false;
+        }
+        return new Motorcycle($row);
+    }
 }

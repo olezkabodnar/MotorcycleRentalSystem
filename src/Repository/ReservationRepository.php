@@ -96,5 +96,57 @@ class ReservationRepository
         return $id;
     }
 
-    // TODO: findById, cancel
+    // one reservation with customer and motorcycle details; false when not found
+    public function findById($id)
+    {
+        $sql = 'SELECT r.*, c.Forename, c.Surname, c.Email, mm.Make, mm.Model
+                FROM reservation r
+                LEFT JOIN customer c ON r.CustNo = c.CustNo
+                LEFT JOIN makemodel mm ON r.MBcode = mm.MBcode
+                WHERE r.Reservation_Id = :id';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch();
+    }
+
+    // extras saved with the reservation, at the price they had when it was booked
+    public function findExtras($id)
+    {
+        $sql = 'SELECT e.Name, e.ChargeType, re.Price
+                FROM reservation_extra re
+                JOIN extra e ON e.ExtraId = re.ExtraId
+                WHERE re.Reservation_Id = :id
+                ORDER BY e.ExtraId';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetchAll();
+    }
+
+    // booking history of one motorcycle, newest first
+    public function findByMotorcycle($regNo)
+    {
+        $sql = 'SELECT r.*, c.Forename, c.Surname, mm.Make, mm.Model
+                FROM reservation r
+                LEFT JOIN customer c ON r.CustNo = c.CustNo
+                LEFT JOIN makemodel mm ON r.MBcode = mm.MBcode
+                WHERE r.RegNo = :regNo
+                ORDER BY r.StartDate DESC, r.Reservation_Id DESC';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['regNo' => $regNo]);
+
+        $reservations = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $reservations[] = new Reservation($row);
+        }
+        return $reservations;
+    }
+
+    // FR5: soft delete, the row stays with status 'C'
+    public function cancel($id)
+    {
+        $stmt = $this->pdo->prepare("UPDATE reservation SET Status = 'C' WHERE Reservation_Id = :id");
+        $stmt->execute(['id' => $id]);
+    }
 }

@@ -13,7 +13,7 @@
     <div class="item">
         <h3><i class="motorcycle icon"></i> Motorcycle Rental System</h3>
     </div>
-    <a href="../motorcycles/view_motorcycles.php" class="item">
+    <a href="/MotorcycleRentalSystem/public/motorcycles" class="item">
         <i class="motorcycle icon"></i> Browse Motorcycles
     </a>
     <a href="/MotorcycleRentalSystem/public/reservations" class="item">
